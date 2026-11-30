@@ -126,7 +126,6 @@ resource "postgresql_role" "update_role" {
   search_path = ["mysearchpath"]
   statement_timeout = 30000
   idle_in_transaction_session_timeout = 60000
-  client_connection_check_interval = 15000
   parameters = {
     lock_timeout = "5000"
   }
@@ -177,7 +176,6 @@ resource "postgresql_role" "update_role" {
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "search_path.0", "mysearchpath"),
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "statement_timeout", "30000"),
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "idle_in_transaction_session_timeout", "60000"),
-					resource.TestCheckResourceAttr("postgresql_role.update_role", "client_connection_check_interval", "15000"),
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "parameters.%", "1"),
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "parameters.lock_timeout", "5000"),
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "assume_role", "group_role"),
@@ -203,6 +201,34 @@ resource "postgresql_role" "update_role" {
 					resource.TestCheckResourceAttr("postgresql_role.update_role", "assume_role", ""),
 					testAccCheckRoleCanLogin(t, "update_role", "toto"),
 				),
+			},
+		},
+	})
+}
+
+func TestAccPostgresqlRole_ClientConnectionCheckInterval(t *testing.T) {
+	var config = `
+resource "postgresql_role" "check_interval_role" {
+  name = "check_interval_role"
+  client_connection_check_interval = %d
+}
+`
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t)
+			testCheckCompatibleVersion(t, featureClientConnectionCheckInterval)
+		},
+		Providers:    testAccProviders,
+		CheckDestroy: testAccCheckPostgresqlRoleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(config, 15000),
+				Check:  resource.TestCheckResourceAttr("postgresql_role.check_interval_role", "client_connection_check_interval", "15000"),
+			},
+			{
+				Config: fmt.Sprintf(config, 0),
+				Check:  resource.TestCheckResourceAttr("postgresql_role.check_interval_role", "client_connection_check_interval", "0"),
 			},
 		},
 	})

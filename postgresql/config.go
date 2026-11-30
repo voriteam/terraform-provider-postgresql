@@ -49,6 +49,7 @@ const (
 	featureSecurityLabel
 	featureMaintainPrivilege
 	featurePubGeneratedColumns
+	featureClientConnectionCheckInterval
 )
 
 var (
@@ -134,6 +135,9 @@ var (
 
 		// publish_generated_columns for publications (PG 18+)
 		featurePubGeneratedColumns: semver.MustParseRange(">=18.0.0"),
+
+		// client_connection_check_interval GUC
+		featureClientConnectionCheckInterval: semver.MustParseRange(">=14.0.0"),
 	}
 )
 

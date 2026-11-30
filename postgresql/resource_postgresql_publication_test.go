@@ -529,7 +529,7 @@ func testAccCheckPostgresqlPublicationSchemas(n string, expected []string) resou
 		if err != nil {
 			return fmt.Errorf("error reading publication schemas: %s", err)
 		}
-		defer rows.Close()
+		defer func() { _ = rows.Close() }()
 
 		actual := make(map[string]bool)
 		for rows.Next() {
